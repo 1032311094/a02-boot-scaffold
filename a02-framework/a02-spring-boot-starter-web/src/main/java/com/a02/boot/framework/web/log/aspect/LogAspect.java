@@ -3,11 +3,11 @@ package com.a02.boot.framework.web.log.aspect;
 import cn.dev33.satoken.stp.StpUtil;
 import cn.hutool.core.exceptions.ExceptionUtil;
 import cn.hutool.core.lang.UUID;
+import com.a02.boot.framework.common.constants.CommonConstants;
 import com.a02.boot.framework.core.utils.IPUtils;
 import com.a02.boot.framework.web.log.annotation.WebLog;
 import com.a02.boot.framework.web.log.entity.ApiLog;
 import com.a02.boot.framework.web.log.event.WebLogEvent;
-import com.a02.boot.framework.web.trace.TraceIdFilter;
 import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import jakarta.servlet.http.HttpServletRequest;
@@ -46,7 +46,7 @@ public class LogAspect {
     private final ObjectMapper objectMapper;
     private final ApplicationEventPublisher eventPublisher;
 
-    private static final String TRACE_ID_HEADER = TraceIdFilter.TRACE_ID_HEADER;
+    private static final String TRACE_ID_HEADER = CommonConstants.TRACE_ID_HEADER;
 
     /**
      * 请求参数 / 响应体 / 异常信息写入日志的最大长度，超出部分截断并补省略号
@@ -84,7 +84,7 @@ public class LogAspect {
 
             HttpServletRequest request = currentRequest();
 
-            String traceId = MDC.get(TraceIdFilter.TRACE_ID_MDC_KEY);
+            String traceId = MDC.get(CommonConstants.TRACE_ID);
             if (traceId == null || traceId.isBlank()) {
                 traceId = resolveTraceId(request);
             }

@@ -5,47 +5,44 @@ import jakarta.servlet.FilterChain;
 import jakarta.servlet.ServletException;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
+import lombok.NonNull;
 import org.slf4j.MDC;
 import org.springframework.web.filter.OncePerRequestFilter;
 
 import java.io.IOException;
 
+import static com.a02.boot.framework.common.constants.CommonConstants.TRACE_ID;
+import static com.a02.boot.framework.common.constants.CommonConstants.TRACE_ID_HEADER;
+
 /**
- * traceId 过滤器。
+ * 为每个请求生成或复用 traceId，并写入日志 MDC。
  *
- * <p>在请求进入时把 traceId 写入 MDC，使本次请求内所有日志（包括异常处理器打出的日志）
- * 都能通过日志 pattern 的 {@code %X{traceId}} 输出同一个值；请求结束后清理，避免线程复用导致串号。
+ * <p>过滤器从请求头 {@code X-Trace-Id} 读取 traceId：有值则复用，没有则生成一个 32 位 UUID。
+ * 随后把 traceId 放入 MDC 的 {@code traceId} 键，并回写到响应头，方便客户端和日志使用同一个值排查问题。
  *
- * <p>traceId 优先复用请求头 {@value #TRACE_ID_HEADER}，缺省时生成一个，并回写到响应头便于客户端排查。
+ * <p>日志 pattern 通过 {@code %X{traceId}} 输出该值。请求结束后在 {@code finally} 中清理 MDC，
+ * 避免 Servlet 线程复用时把上一个请求的 traceId 带到下一个请求。
+ *
+ * <p>注意：这里只覆盖同步请求链路；异步请求需要自行传递 traceId。
  *
  * @author a02-boot
  */
 public class TraceIdFilter extends OncePerRequestFilter {
 
-    /**
-     * traceId 请求/响应头
-     */
-    public static final String TRACE_ID_HEADER = "X-Trace-Id";
-
-    /**
-     * traceId 在 MDC 中的 key
-     */
-    public static final String TRACE_ID_MDC_KEY = "traceId";
-
     @Override
-    protected void doFilterInternal(HttpServletRequest request, HttpServletResponse response,
-                                    FilterChain filterChain) throws ServletException, IOException {
+    protected void doFilterInternal(HttpServletRequest request, @NonNull HttpServletResponse response,
+                                    @NonNull FilterChain filterChain) throws ServletException, IOException {
         String traceId = request.getHeader(TRACE_ID_HEADER);
         if (traceId == null || traceId.isBlank()) {
             traceId = UUID.fastUUID().toString(true);
         }
 
-        MDC.put(TRACE_ID_MDC_KEY, traceId);
+        MDC.put(TRACE_ID, traceId);
         response.setHeader(TRACE_ID_HEADER, traceId);
         try {
             filterChain.doFilter(request, response);
         } finally {
-            MDC.remove(TRACE_ID_MDC_KEY);
+            MDC.remove(TRACE_ID);
         }
     }
 }

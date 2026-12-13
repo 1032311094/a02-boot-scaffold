@@ -48,6 +48,9 @@ public class CommonConstants {
     /** 链路追踪 ID 的字段名，通常作为日志 MDC 的 key */
     public static final String TRACE_ID = "traceId";
 
+    /** 链路追踪 ID 的请求/响应头名称 */
+    public static final String TRACE_ID_HEADER = "X-Trace-Id";
+
     /** 请求体/消息体的字段名 */
     public static final String BODY = "body";
 }
