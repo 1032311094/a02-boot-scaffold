@@ -1,0 +1,108 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  A02 统一日志配置（由 a02-spring-boot-starter-web 提供，引入即生效）。
+
+  为什么放在 starter：
+  模板项目里各应用希望使用同一套日志格式与滚动策略，放这里一次生效，新应用无需复制。
+  代价是 classpath 上只会加载第一个 logback-spring.xml，因此：
+    - 应用若需要自定义，放一份自己的 src/main/resources/logback-spring.xml 即可覆盖
+      （Spring Boot fat jar 中 BOOT-INF/classes 先于 BOOT-INF/lib；IDE / spring-boot:run 下
+       模块的 target/classes 也通常排在依赖 jar 之前）；
+    - 其他 starter / 第三方 jar 不要再提供同名文件，否则谁生效取决于 classpath 顺序。
+
+  注意：不要改名为 logback.xml，那样会绕过 Spring Boot 的扩展，springProperty / springProfile 全部失效。
+
+  traceId 由 TraceIdFilter 写入 MDC，通过 %X{traceId:-} 输出。
+
+  日志目录：${LOG_ROOT}/${spring.application.name}
+  例如 a02-admin -> data/core/a02-admin/，a02-event -> data/core/a02-event/，与启动目录无关。
+-->
+<configuration>
+
+    <include resource="org/springframework/boot/logging/logback/defaults.xml"/>
+
+    <!-- 应用名，用于隔离各应用的日志目录 -->
+    <springProperty scope="context" name="APP_NAME" source="spring.application.name" defaultValue="application"/>
+
+    <!-- 日志根目录，可用 -DLOG_ROOT=/var/core/a02 覆盖（容器里通常挂载到这里） -->
+    <property name="LOG_ROOT" value="${LOG_ROOT:-./data/log}"/>
+    <property name="LOG_PATH" value="${LOG_ROOT}/${APP_NAME}"/>
+
+    <!-- 控制台格式：带颜色 -->
+    <property name="A02_CONSOLE_PATTERN"
+              value="%clr(%d{yyyy-MM-dd HH:mm:ss.SSS}){faint} %clr(%5p) [%15.15thread] %clr([%X{traceId:-}]){magenta} %clr(%-40.40logger{39}){cyan} : %m%n%wEx"/>
+
+    <!-- 文件格式：不能用 %clr，否则 ANSI 转义字符会被写进日志文件 -->
+    <property name="A02_FILE_PATTERN"
+              value="%d{yyyy-MM-dd HH:mm:ss.SSS} %5p [%15.15thread] [%X{traceId:-}] %-40.40logger{39} : %m%n%wEx"/>
+
+    <!-- 输出到控制台 -->
+    <appender name="CONSOLE" class="ch.qos.logback.core.ConsoleAppender">
+        <filter class="ch.qos.logback.classic.filter.ThresholdFilter">
+            <level>debug</level>
+        </filter>
+        <encoder>
+            <pattern>${A02_CONSOLE_PATTERN}</pattern>
+            <charset>UTF-8</charset>
+        </encoder>
+    </appender>
+
+    <!-- 全量日志文件，按天 + 大小滚动 -->
+    <appender name="INFO_FILE" class="ch.qos.logback.core.rolling.RollingFileAppender">
+        <file>${LOG_PATH}/log_info.log</file>
+        <encoder>
+            <pattern>${A02_FILE_PATTERN}</pattern>
+            <charset>UTF-8</charset>
+        </encoder>
+        <rollingPolicy class="ch.qos.logback.core.rolling.SizeAndTimeBasedRollingPolicy">
+            <fileNamePattern>${LOG_PATH}/log-info-%d{yyyy-MM-dd}.%i.log</fileNamePattern>
+            <maxFileSize>100MB</maxFileSize>
+            <maxHistory>15</maxHistory>
+            <totalSizeCap>10GB</totalSizeCap>
+        </rollingPolicy>
+    </appender>
+
+    <!-- 异常日志文件，只收 WARN 及以上 -->
+    <appender name="ERROR_FILE" class="ch.qos.logback.core.rolling.RollingFileAppender">
+        <file>${LOG_PATH}/log_error.log</file>
+        <encoder>
+            <pattern>${A02_FILE_PATTERN}</pattern>
+            <charset>UTF-8</charset>
+        </encoder>
+        <rollingPolicy class="ch.qos.logback.core.rolling.SizeAndTimeBasedRollingPolicy">
+            <fileNamePattern>${LOG_PATH}/log-error-%d{yyyy-MM-dd}.%i.log</fileNamePattern>
+            <maxFileSize>100MB</maxFileSize>
+            <maxHistory>7</maxHistory>
+            <totalSizeCap>5GB</totalSizeCap>
+        </rollingPolicy>
+        <filter class="ch.qos.logback.classic.filter.ThresholdFilter">
+            <level>WARN</level>
+        </filter>
+    </appender>
+
+    <!-- 异步输出 -->
+    <appender name="ASYNC_FILE_INFO" class="ch.qos.logback.classic.AsyncAppender">
+        <!-- 队列剩余容量小于 discardingThreshold 时会丢弃 TRACE/DEBUG/INFO；0 表示不丢弃 -->
+        <discardingThreshold>0</discardingThreshold>
+        <queueSize>8192</queueSize>
+        <!-- neverBlock:true 会丢日志但业务不被阻塞 -->
+        <neverBlock>true</neverBlock>
+        <includeCallerData>false</includeCallerData>
+        <appender-ref ref="INFO_FILE"/>
+    </appender>
+
+    <appender name="ASYNC_FILE_ERROR" class="ch.qos.logback.classic.AsyncAppender">
+        <discardingThreshold>0</discardingThreshold>
+        <queueSize>1024</queueSize>
+        <neverBlock>true</neverBlock>
+        <includeCallerData>false</includeCallerData>
+        <appender-ref ref="ERROR_FILE"/>
+    </appender>
+
+    <root level="INFO">
+        <appender-ref ref="CONSOLE"/>
+        <appender-ref ref="ASYNC_FILE_INFO"/>
+        <appender-ref ref="ASYNC_FILE_ERROR"/>
+    </root>
+
+</configuration>

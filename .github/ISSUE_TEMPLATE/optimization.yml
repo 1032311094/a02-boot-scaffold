@@ -1,0 +1,51 @@
+name: 优化提案
+description: 提交一个可落地的优化方案，采纳后请喝咖啡
+title: "[优化提案] "
+labels: ["enhancement"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        感谢你帮 A02 Boot 变得更好。请尽量把「现状 → 问题 → 方案 → 收益 → 风险」写清楚，
+        附上完整代码或 PR 的提案会被优先评审。详见 README 的「优化悬赏」。
+
+  - type: textarea
+    id: current
+    attributes:
+      label: 现状
+      description: 涉及哪些模块/类/配置？当前行为是什么？
+      placeholder: 例如：a02-spring-boot-starter-web 的 GlobalExceptionHandler ...
+    validations:
+      required: true
+
+  - type: textarea
+    id: problem
+    attributes:
+      label: 问题与影响
+      description: 为什么需要改？会影响性能、安全、兼容性还是可维护性？
+    validations:
+      required: true
+
+  - type: textarea
+    id: solution
+    attributes:
+      label: 方案
+      description: 你打算怎么改？关键设计、接口变化、迁移方式。
+    validations:
+      required: true
+
+  - type: textarea
+    id: code
+    attributes:
+      label: 代码 / PR / diff
+      description: 完整补丁、PR 链接或代码片段。
+    validations:
+      required: false
+
+  - type: textarea
+    id: risk
+    attributes:
+      label: 风险与测试
+      description: 可能破坏什么？如何验证？
+    validations:
+      required: false

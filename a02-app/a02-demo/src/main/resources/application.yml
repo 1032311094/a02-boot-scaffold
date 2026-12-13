@@ -1,0 +1,40 @@
+server:
+  port: 8083
+
+spring:
+  application:
+    name: a02-demo
+
+# SpringDoc 配置
+springdoc:
+  api-docs:
+    enabled: true
+    path: /v3/api-docs
+  swagger-ui:
+    enabled: true
+    path: /swagger-ui.html
+
+# A02 Web Starter 配置
+a02:
+  web:
+    banner:
+      enabled: true
+    cors:
+      enabled: true
+    springdoc:
+      enabled: true
+      title: A02 Demo API
+      description: a02-demo 示例服务接口文档
+      version: 1.0.0
+      contact:
+        name: a02-boot
+
+# 日志级别（格式见 logback-spring.xml）
+logging:
+  level:
+    com.a02.boot: debug
+  config: classpath:logback-spring.xml
+
+# sa-token 由 a02-spring-boot-starter-web 传递引入，示例服务不涉及鉴权，这里只关掉它的启动 Banner
+sa-token:
+  is-print: false

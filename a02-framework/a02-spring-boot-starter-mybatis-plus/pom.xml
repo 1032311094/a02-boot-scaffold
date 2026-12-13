@@ -1,0 +1,67 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project xmlns="http://maven.apache.org/POM/4.0.0" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 http://maven.apache.org/xsd/maven-4.0.0.xsd">
+    <modelVersion>4.0.0</modelVersion>
+    <parent>
+        <groupId>com.a02.boot</groupId>
+        <artifactId>a02-framework</artifactId>
+        <version>${revision}</version>
+    </parent>
+
+    <artifactId>a02-spring-boot-starter-mybatis-plus</artifactId>
+    <packaging>jar</packaging>
+
+    <name>${project.artifactId}</name>
+    <description>MyBatis-Plus 自动配置模块</description>
+
+    <dependencies>
+        <!-- MyBatis-Plus（Spring Boot 3） -->
+        <dependency>
+            <groupId>com.baomidou</groupId>
+            <artifactId>mybatis-plus-spring-boot3-starter</artifactId>
+        </dependency>
+
+        <!-- MyBatis-Plus 分页 / 防全表更新删除插件（3.5.9+ 独立模块） -->
+        <dependency>
+            <groupId>com.baomidou</groupId>
+            <artifactId>mybatis-plus-jsqlparser</artifactId>
+        </dependency>
+
+        <!-- MySQL Driver -->
+        <dependency>
+            <groupId>com.mysql</groupId>
+            <artifactId>mysql-connector-j</artifactId>
+            <scope>runtime</scope>
+        </dependency>
+
+        <!-- Druid 连接池 -->
+        <dependency>
+            <groupId>com.alibaba</groupId>
+            <artifactId>druid-spring-boot-3-starter</artifactId>
+        </dependency>
+
+        <!-- a02-common（BaseEntity / PageSortEntity / SortEnum） -->
+        <dependency>
+            <groupId>com.a02.boot</groupId>
+            <artifactId>a02-common</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>com.a02.boot</groupId>
+            <artifactId>a02-spring-boot-starter-core</artifactId>
+        </dependency>
+
+        <!-- Sa-Token（审计字段填充依赖 StpLogicProvider） -->
+        <dependency>
+            <groupId>com.a02.boot</groupId>
+            <artifactId>a02-spring-boot-starter-sa-token</artifactId>
+        </dependency>
+
+        <!-- Lombok -->
+        <dependency>
+            <groupId>org.projectlombok</groupId>
+            <artifactId>lombok</artifactId>
+            <optional>true</optional>
+        </dependency>
+
+    </dependencies>
+</project>

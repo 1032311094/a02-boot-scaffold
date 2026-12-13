@@ -1,0 +1,4 @@
+com.a02.boot.framework.web.config.WebAutoConfiguration
+com.a02.boot.framework.web.config.CorsAutoConfiguration
+com.a02.boot.framework.web.config.SpringDocAutoConfiguration
+com.a02.boot.framework.web.config.WebBannerAutoConfiguration

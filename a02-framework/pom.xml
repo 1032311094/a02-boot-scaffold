@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project xmlns="http://maven.apache.org/POM/4.0.0" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 http://maven.apache.org/xsd/maven-4.0.0.xsd">
+    <modelVersion>4.0.0</modelVersion>
+    <parent>
+        <groupId>com.a02.boot</groupId>
+        <artifactId>a02-boot</artifactId>
+        <version>${revision}</version>
+    </parent>
+
+    <artifactId>a02-framework</artifactId>
+    <packaging>pom</packaging>
+
+    <name>${project.artifactId}</name>
+    <description>a02 框架模块聚合（Web、ORM、认证与中间件 starter）</description>
+    <modules>
+        <module>a02-spring-boot-starter-core</module>
+        <module>a02-spring-boot-starter-web</module>
+        <module>a02-spring-boot-starter-sa-token</module>
+        <module>a02-spring-boot-starter-protection</module>
+        <module>a02-spring-boot-starter-redis</module>
+        <module>a02-spring-boot-starter-mybatis-plus</module>
+        <module>a02-spring-boot-starter-xxl-job</module>
+        <module>a02-spring-boot-starter-kafka</module>
+        <module>a02-spring-boot-starter-rabbitmq</module>
+        <module>a02-spring-boot-starter-social</module>
+        <module>a02-spring-boot-starter-crypto</module>
+    </modules>
+
+</project>

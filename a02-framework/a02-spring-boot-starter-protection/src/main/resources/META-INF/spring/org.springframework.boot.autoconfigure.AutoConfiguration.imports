@@ -1,0 +1,2 @@
+com.a02.boot.framework.protection.config.IdempotentAutoConfiguration
+com.a02.boot.framework.protection.config.RateLimiterAutoConfiguration
