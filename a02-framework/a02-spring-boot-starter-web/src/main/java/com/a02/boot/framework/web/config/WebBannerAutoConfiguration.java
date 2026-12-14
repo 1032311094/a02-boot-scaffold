@@ -83,10 +83,14 @@ public class WebBannerAutoConfiguration {
                 }
 
                 if (isSpringDocEnabled()) {
-                    banner.append("  Swagger UI:  ").append(localUrl)
-                            .append(environment.getProperty("springdoc.swagger-ui.path", "/swagger-ui.html"))
-                            .append(System.lineSeparator())
-                            .append("  API Docs:    ").append(localUrl).append("/v3/api-docs").append(System.lineSeparator());
+                    if (environment.getProperty("springdoc.swagger-ui.enabled", Boolean.class, Boolean.TRUE)) {
+                        banner.append("  Swagger UI:  ").append(localUrl)
+                                .append(environment.getProperty("springdoc.swagger-ui.path", "/swagger-ui.html"))
+                                .append(System.lineSeparator());
+                    }
+                    banner.append("  API Docs:    ").append(localUrl)
+                            .append(environment.getProperty("springdoc.api-docs.path", "/v3/api-docs"))
+                            .append(System.lineSeparator());
                 }
 
                 banner.append("----------------------------------------------------------");
@@ -121,12 +125,12 @@ public class WebBannerAutoConfiguration {
         }
 
         /**
-         * springdoc 在 classpath 上、且自定义开关与 springdoc 自身开关都满足时才打印文档入口，避免输出 404 链接
+         * 关闭 API 文档时不打印两个入口。单独关闭 Swagger UI 时，JSON 文档仍可访问。
          */
         private boolean isSpringDocEnabled() {
             return ClassUtils.isPresent("io.swagger.v3.oas.models.OpenAPI", getClass().getClassLoader())
                     && environment.getProperty("a02.web.springdoc.enabled", Boolean.class, Boolean.TRUE)
-                    && environment.getProperty("springdoc.swagger-ui.enabled", Boolean.class, Boolean.TRUE);
+                    && environment.getProperty("springdoc.api-docs.enabled", Boolean.class, Boolean.TRUE);
         }
     }
 }
